@@ -108,6 +108,87 @@ input {
   display: none;
 }
 
+.sidebar-result {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.temperature {
+  margin: 0 0 16px;
+  color: #202033;
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.location {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.current-date,
+.weather-condition {
+  margin: 0;
+  color: #686873;
+  line-height: 1.5;
+}
+
+.current-date {
+  margin-bottom: 24px;
+}
+
+.day-period {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-weight: 700;
+}
+
+.day-period-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.weather-condition {
+  margin-top: auto;
+  font-weight: 600;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.metric {
+  min-height: 112px;
+  padding: 20px;
+  border: 1px solid #ececf2;
+  border-radius: 12px;
+  background: #fafafd;
+}
+
+.metric-label {
+  margin: 0 0 8px;
+  color: #686873;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.metric-value {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
 .empty-state {
   display: grid;
   justify-items: center;
@@ -202,5 +283,14 @@ input {
   .weather-sidebar {
     border-right: 0;
     border-bottom: 1px solid #ececf2;
+  }
+
+  .weather-sidebar,
+  .weather-details {
+    padding: 24px;
+  }
+
+  .metrics-grid {
+    grid-template-columns: 1fr;
   }
 }

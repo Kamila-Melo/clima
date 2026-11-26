@@ -1,5 +1,10 @@
 import './style.css'
 import { searchWeather } from './services/openMeteo'
+import { weatherCode } from './utils/weatherCode'
+import { windDirection } from './utils/windDirection'
+import sunIconUrl from './assets/sun.svg'
+import moonIconUrl from './assets/moon.svg'
+import type { CombinedWeatherData } from './types/weather'
 
 const app = document.querySelector<HTMLDivElement>('#app')
 
@@ -76,6 +81,76 @@ const loadingView = loadingState
 
 let uiState: UiState = 'empty'
 
+function formatCurrentDate(timezone: string): string {
+  try {
+    return new Intl.DateTimeFormat('pt-BR', {
+      timeZone: timezone,
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(new Date())
+  } catch {
+    return new Intl.DateTimeFormat('pt-BR', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(new Date())
+  }
+}
+
+function formatNumber(value: number): string {
+  return new Intl.NumberFormat('pt-BR', {
+    maximumFractionDigits: 1,
+  }).format(value)
+}
+
+function renderWeatherResult(data: CombinedWeatherData): void {
+  const current = data.weather.current
+  const units = data.weather.current_units
+  const isDay = current.is_day === 1
+  const condition = weatherCode(current.weather_code ?? -1)
+  const cardinal = windDirection(current.wind_direction_10m)
+  const windDegrees = formatNumber(current.wind_direction_10m)
+
+  sidebar.innerHTML = `
+    <div class="sidebar-result">
+      <p class="temperature">${formatNumber(current.temperature_2m)}${units.temperature_2m ?? ''}</p>
+      <p class="location">${data.geocoding.name}, ${data.geocoding.country_code}</p>
+      <p class="current-date">${formatCurrentDate(data.geocoding.timezone)}</p>
+      <p class="day-period">
+        <img src="${isDay ? sunIconUrl : moonIconUrl}" alt="" class="day-period-icon" />
+        <span>${isDay ? 'Dia' : 'Noite'}</span>
+      </p>
+      <p class="weather-condition">${condition}</p>
+    </div>
+  `
+
+  details.innerHTML = `
+    <div class="metrics-grid">
+      <article class="metric">
+        <p class="metric-label">Umidade</p>
+        <p class="metric-value">${formatNumber(current.relative_humidity_2m)}${units.relative_humidity_2m ?? ''}</p>
+      </article>
+      <article class="metric">
+        <p class="metric-label">Sensação térmica</p>
+        <p class="metric-value">${formatNumber(current.apparent_temperature)}${units.apparent_temperature ?? ''}</p>
+      </article>
+      <article class="metric">
+        <p class="metric-label">Precipitação</p>
+        <p class="metric-value">${formatNumber(current.precipitation_probability)}${units.precipitation_probability ?? ''}</p>
+      </article>
+      <article class="metric">
+        <p class="metric-label">Vento</p>
+        <p class="metric-value">
+          ${formatNumber(current.wind_speed_10m)} ${units.wind_speed_10m ?? ''} · ${windDegrees}° (${cardinal})
+        </p>
+      </article>
+    </div>
+  `
+}
+
 function setSearchAvailability(available: boolean): void {
   cityInput.disabled = !available
   searchButton.disabled = !available
@@ -124,7 +199,12 @@ form.addEventListener('submit', async (event) => {
   renderState('loading')
 
   const weatherData = await searchWeather(cityName).catch(() => null)
-  renderState(weatherData ? 'result' : 'empty')
+  if (weatherData) {
+    renderWeatherResult(weatherData)
+    renderState('result')
+  } else {
+    renderState('empty')
+  }
 })
 
 renderState('empty')
