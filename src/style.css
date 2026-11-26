@@ -135,6 +135,46 @@ input {
   font-weight: 600;
 }
 
+.loading-state {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 16px;
+  min-height: 240px;
+  color: #777780;
+  text-align: center;
+}
+
+.loading-state p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.loading-spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid #ececf2;
+  border-top-color: var(--accent-orange);
+  border-radius: 50%;
+  animation: loading-spin 0.8s linear infinite;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.search-input:disabled,
+.search-button:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+@keyframes loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
